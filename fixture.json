@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "events": [
+    {
+      "id": "S01",
+      "organization": "training",
+      "kind": "sensor_coverage"
+    },
+    {
+      "id": "S02",
+      "organization": "training",
+      "kind": "filtered_category"
+    },
+    {
+      "id": "S03",
+      "organization": "training",
+      "kind": "loss_interval"
+    }
+  ]
+}
