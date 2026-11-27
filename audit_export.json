@@ -1,0 +1,1866 @@
+{
+  "schema": "audit-coverage/v1",
+  "input": {
+    "horizon": [
+      0,
+      24
+    ],
+    "sensors": [
+      {
+        "sid": "A",
+        "group": "G1",
+        "buffer_id": "BUF-A",
+        "period": 4,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 9
+          },
+          {
+            "start": 12,
+            "end": 21
+          }
+        ],
+        "filters": [
+          {
+            "category": "C_GAS",
+            "effective_at": 8
+          }
+        ]
+      },
+      {
+        "sid": "B",
+        "group": "G1",
+        "buffer_id": "BUF-B",
+        "period": 4,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 21
+          }
+        ],
+        "filters": []
+      }
+    ],
+    "packets": [
+      {
+        "sid": "A",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "A",
+        "seq": 2,
+        "recv": 4,
+        "categories": [
+          "C_FIRE"
+        ],
+        "duplicate": false
+      },
+      {
+        "sid": "A",
+        "seq": 4,
+        "recv": 15,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "A",
+        "seq": 5,
+        "recv": 16,
+        "categories": [
+          "C_FIRE"
+        ],
+        "duplicate": true
+      },
+      {
+        "sid": "A",
+        "seq": 5,
+        "recv": 17,
+        "categories": [
+          "C_FIRE"
+        ],
+        "duplicate": true
+      },
+      {
+        "sid": "B",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "B",
+        "seq": 2,
+        "recv": 4,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "B",
+        "seq": 3,
+        "recv": 8,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "B",
+        "seq": 4,
+        "recv": 12,
+        "categories": [
+          "C_INTRUSION"
+        ],
+        "duplicate": false
+      },
+      {
+        "sid": "B",
+        "seq": 5,
+        "recv": 16,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "B",
+        "seq": 6,
+        "recv": 20,
+        "categories": [],
+        "duplicate": false
+      }
+    ],
+    "filter_drops": [
+      {
+        "sid": "A",
+        "seq": 3,
+        "dropped_at": 8,
+        "categories": [
+          "C_GAS"
+        ]
+      }
+    ],
+    "buffer_outages": [],
+    "truth": [
+      {
+        "sid": "A",
+        "seq": 4,
+        "category": "C_GAS",
+        "observed": false
+      }
+    ],
+    "event_classes": [
+      {
+        "cid": "fire_all",
+        "category": "C_FIRE",
+        "sensors": [
+          "A",
+          "B"
+        ],
+        "mode": "ALL",
+        "required_span": 2
+      },
+      {
+        "cid": "gas_any",
+        "category": "C_GAS",
+        "sensors": [
+          "A",
+          "B"
+        ],
+        "mode": "ANY",
+        "required_span": 2
+      },
+      {
+        "cid": "intr_any",
+        "category": "C_INTRUSION",
+        "sensors": [
+          "A",
+          "B"
+        ],
+        "mode": "ANY",
+        "required_span": 1
+      }
+    ]
+  },
+  "timelines": {
+    "naive_timeline": {
+      "fire_all": [
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 0,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              1,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              1,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 4,
+          "state": "EVENT_PRESENT",
+          "explain": "可证周期内至少一个通道观察到该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              2,
+              "EVENT_PRESENT"
+            ],
+            [
+              "B",
+              2,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 8,
+          "state": "FILTERED",
+          "explain": "合取约束被阻断:A#seq3=FILTERED",
+          "provable": false,
+          "member_states": [
+            [
+              "A",
+              3,
+              "FILTERED"
+            ],
+            [
+              "B",
+              3,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": [
+            [
+              "A",
+              3
+            ]
+          ]
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 12,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别(其中补报槽位:A#seq4)",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              4,
+              "LOSS_FILLED"
+            ],
+            [
+              "B",
+              4,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 16,
+          "state": "DUP_ONLY",
+          "explain": "合取约束被阻断:A#seq5=DUP_ONLY",
+          "provable": false,
+          "member_states": [
+            [
+              "A",
+              5,
+              "DUP_ONLY"
+            ],
+            [
+              "B",
+              5,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": [
+            [
+              "A",
+              5
+            ]
+          ]
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 20,
+          "state": "LOSS_OPEN",
+          "explain": "合取约束被阻断:A#seq6=LOSS_OPEN",
+          "provable": false,
+          "member_states": [
+            [
+              "A",
+              6,
+              "LOSS_OPEN"
+            ],
+            [
+              "B",
+              6,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": [
+            [
+              "A",
+              6
+            ]
+          ]
+        }
+      ],
+      "gas_any": [
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 0,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              1,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              1,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 4,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              2,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              2,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 8,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              3,
+              "FILTERED"
+            ],
+            [
+              "B",
+              3,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 12,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              4,
+              "FILTERED"
+            ],
+            [
+              "B",
+              4,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 16,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              5,
+              "DUP_ONLY"
+            ],
+            [
+              "B",
+              5,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 20,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              6,
+              "LOSS_OPEN"
+            ],
+            [
+              "B",
+              6,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        }
+      ],
+      "intr_any": [
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 0,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              1,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              1,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 4,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              2,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              2,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 8,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              3,
+              "FILTERED"
+            ],
+            [
+              "B",
+              3,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 12,
+          "state": "EVENT_PRESENT",
+          "explain": "可证周期内至少一个通道观察到该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              4,
+              "LOSS_FILLED"
+            ],
+            [
+              "B",
+              4,
+              "EVENT_PRESENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 16,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              5,
+              "DUP_ONLY"
+            ],
+            [
+              "B",
+              5,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 20,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              6,
+              "LOSS_OPEN"
+            ],
+            [
+              "B",
+              6,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        }
+      ]
+    },
+    "graph_timeline": {
+      "fire_all": [
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 0,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              1,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              1,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 4,
+          "state": "EVENT_PRESENT",
+          "explain": "可证周期内至少一个通道观察到该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              2,
+              "EVENT_PRESENT"
+            ],
+            [
+              "B",
+              2,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 8,
+          "state": "FILTERED",
+          "explain": "合取约束被阻断:A#seq3=FILTERED",
+          "provable": false,
+          "member_states": [
+            [
+              "A",
+              3,
+              "FILTERED"
+            ],
+            [
+              "B",
+              3,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": [
+            [
+              "A",
+              3
+            ]
+          ]
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 12,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别(其中补报槽位:A#seq4)",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              4,
+              "LOSS_FILLED"
+            ],
+            [
+              "B",
+              4,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 16,
+          "state": "DUP_ONLY",
+          "explain": "合取约束被阻断:A#seq5=DUP_ONLY",
+          "provable": false,
+          "member_states": [
+            [
+              "A",
+              5,
+              "DUP_ONLY"
+            ],
+            [
+              "B",
+              5,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": [
+            [
+              "A",
+              5
+            ]
+          ]
+        },
+        {
+          "cid": "fire_all",
+          "category": "C_FIRE",
+          "time": 20,
+          "state": "LOSS_OPEN",
+          "explain": "合取约束被阻断:A#seq6=LOSS_OPEN",
+          "provable": false,
+          "member_states": [
+            [
+              "A",
+              6,
+              "LOSS_OPEN"
+            ],
+            [
+              "B",
+              6,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": [
+            [
+              "A",
+              6
+            ]
+          ]
+        }
+      ],
+      "gas_any": [
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 0,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              1,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              1,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 4,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              2,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              2,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 8,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              3,
+              "FILTERED"
+            ],
+            [
+              "B",
+              3,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 12,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              4,
+              "FILTERED"
+            ],
+            [
+              "B",
+              4,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 16,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              5,
+              "DUP_ONLY"
+            ],
+            [
+              "B",
+              5,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "gas_any",
+          "category": "C_GAS",
+          "time": 20,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              6,
+              "LOSS_OPEN"
+            ],
+            [
+              "B",
+              6,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        }
+      ],
+      "intr_any": [
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 0,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              1,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              1,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 4,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              2,
+              "NO_EVENT"
+            ],
+            [
+              "B",
+              2,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 8,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              3,
+              "FILTERED"
+            ],
+            [
+              "B",
+              3,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 12,
+          "state": "EVENT_PRESENT",
+          "explain": "可证周期内至少一个通道观察到该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              4,
+              "LOSS_FILLED"
+            ],
+            [
+              "B",
+              4,
+              "EVENT_PRESENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 16,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              5,
+              "DUP_ONLY"
+            ],
+            [
+              "B",
+              5,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        },
+        {
+          "cid": "intr_any",
+          "category": "C_INTRUSION",
+          "time": 20,
+          "state": "NO_EVENT",
+          "explain": "全部必需通道可证且未见该类别",
+          "provable": true,
+          "member_states": [
+            [
+              "A",
+              6,
+              "LOSS_OPEN"
+            ],
+            [
+              "B",
+              6,
+              "NO_EVENT"
+            ]
+          ],
+          "missing_seqs": []
+        }
+      ]
+    }
+  },
+  "counterexamples": {
+    "fire_all": {
+      "cid": "fire_all",
+      "category": "C_FIRE",
+      "mode": "ALL",
+      "first_bad_time": 8,
+      "provable_prefix_slots": 2,
+      "counterexample_window": [
+        8,
+        9
+      ],
+      "state": "FILTERED",
+      "explain": "合取约束被阻断:A#seq3=FILTERED",
+      "missing_seqs": [
+        [
+          "A",
+          3
+        ]
+      ],
+      "member_states": [
+        [
+          "A",
+          3,
+          "FILTERED"
+        ],
+        [
+          "B",
+          3,
+          "NO_EVENT"
+        ]
+      ]
+    },
+    "gas_any": null,
+    "intr_any": null
+  },
+  "min_windows": [
+    {
+      "cid": "fire_all",
+      "category": "C_FIRE",
+      "mode": "ALL",
+      "required_span": 2,
+      "theoretical_min_window_slots": 2,
+      "earliest_min_window": {
+        "start": 0,
+        "end_exclusive": 8,
+        "slots": 2
+      },
+      "shortest_qualifying_run": {
+        "start": 0,
+        "end_exclusive": 8,
+        "slots": 2,
+        "theoretical_min_slots": 2
+      },
+      "first_unprovable": {
+        "time": 8,
+        "state": "FILTERED",
+        "explain": "合取约束被阻断:A#seq3=FILTERED",
+        "missing_seqs": [
+          [
+            "A",
+            3
+          ]
+        ]
+      },
+      "provable_runs": [
+        {
+          "start": 0,
+          "end_exclusive": 8,
+          "slots": 2
+        },
+        {
+          "start": 12,
+          "end_exclusive": 16,
+          "slots": 1
+        }
+      ]
+    },
+    {
+      "cid": "gas_any",
+      "category": "C_GAS",
+      "mode": "ANY",
+      "required_span": 2,
+      "theoretical_min_window_slots": 2,
+      "earliest_min_window": {
+        "start": 0,
+        "end_exclusive": 8,
+        "slots": 2
+      },
+      "shortest_qualifying_run": {
+        "start": 0,
+        "end_exclusive": 24,
+        "slots": 6,
+        "theoretical_min_slots": 2
+      },
+      "first_unprovable": null,
+      "provable_runs": [
+        {
+          "start": 0,
+          "end_exclusive": 24,
+          "slots": 6
+        }
+      ]
+    },
+    {
+      "cid": "intr_any",
+      "category": "C_INTRUSION",
+      "mode": "ANY",
+      "required_span": 1,
+      "theoretical_min_window_slots": 1,
+      "earliest_min_window": {
+        "start": 0,
+        "end_exclusive": 4,
+        "slots": 1
+      },
+      "shortest_qualifying_run": {
+        "start": 0,
+        "end_exclusive": 24,
+        "slots": 6,
+        "theoretical_min_slots": 1
+      },
+      "first_unprovable": null,
+      "provable_runs": [
+        {
+          "start": 0,
+          "end_exclusive": 24,
+          "slots": 6
+        }
+      ]
+    }
+  ],
+  "buffer_review_input": {
+    "horizon": [
+      0,
+      25
+    ],
+    "sensors": [
+      {
+        "sid": "X",
+        "group": "G2",
+        "buffer_id": "BUF-S",
+        "period": 5,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 25
+          }
+        ],
+        "filters": []
+      },
+      {
+        "sid": "Y",
+        "group": "G2",
+        "buffer_id": "BUF-S",
+        "period": 5,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 25
+          }
+        ],
+        "filters": []
+      },
+      {
+        "sid": "P",
+        "group": "G3",
+        "buffer_id": "BUF-P",
+        "period": 5,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 25
+          }
+        ],
+        "filters": []
+      },
+      {
+        "sid": "Q",
+        "group": "G3",
+        "buffer_id": "BUF-Q",
+        "period": 5,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 25
+          }
+        ],
+        "filters": []
+      }
+    ],
+    "packets": [
+      {
+        "sid": "X",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "X",
+        "seq": 2,
+        "recv": 5,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "X",
+        "seq": 5,
+        "recv": 20,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Y",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Y",
+        "seq": 2,
+        "recv": 5,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Y",
+        "seq": 5,
+        "recv": 20,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "P",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "P",
+        "seq": 2,
+        "recv": 5,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "P",
+        "seq": 5,
+        "recv": 20,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Q",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Q",
+        "seq": 2,
+        "recv": 5,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Q",
+        "seq": 3,
+        "recv": 10,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Q",
+        "seq": 4,
+        "recv": 15,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "Q",
+        "seq": 5,
+        "recv": 20,
+        "categories": [],
+        "duplicate": false
+      }
+    ],
+    "filter_drops": [],
+    "buffer_outages": [
+      {
+        "buffer_id": "BUF-S",
+        "start": 10,
+        "end": 16
+      },
+      {
+        "buffer_id": "BUF-P",
+        "start": 10,
+        "end": 16
+      }
+    ],
+    "truth": [],
+    "event_classes": [
+      {
+        "cid": "shared_buf_any",
+        "category": "C_FIRE",
+        "sensors": [
+          "X",
+          "Y"
+        ],
+        "mode": "ANY",
+        "required_span": 1
+      },
+      {
+        "cid": "indep_buf_any",
+        "category": "C_FIRE",
+        "sensors": [
+          "P",
+          "Q"
+        ],
+        "mode": "ANY",
+        "required_span": 1
+      }
+    ]
+  },
+  "conjunction_input": {
+    "horizon": [
+      0,
+      20
+    ],
+    "sensors": [
+      {
+        "sid": "M",
+        "group": "G4",
+        "buffer_id": "BUF-M",
+        "period": 4,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 20
+          }
+        ],
+        "filters": [
+          {
+            "category": "C_GAS",
+            "effective_at": 8
+          }
+        ]
+      },
+      {
+        "sid": "N",
+        "group": "G4",
+        "buffer_id": "BUF-N",
+        "period": 4,
+        "phase": 0,
+        "shifts": [
+          {
+            "start": 0,
+            "end": 20
+          }
+        ],
+        "filters": []
+      }
+    ],
+    "packets": [
+      {
+        "sid": "M",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "M",
+        "seq": 2,
+        "recv": 4,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "M",
+        "seq": 4,
+        "recv": 12,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "M",
+        "seq": 5,
+        "recv": 16,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "N",
+        "seq": 1,
+        "recv": 0,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "N",
+        "seq": 2,
+        "recv": 4,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "N",
+        "seq": 3,
+        "recv": 8,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "N",
+        "seq": 4,
+        "recv": 12,
+        "categories": [],
+        "duplicate": false
+      },
+      {
+        "sid": "N",
+        "seq": 5,
+        "recv": 16,
+        "categories": [],
+        "duplicate": false
+      }
+    ],
+    "filter_drops": [
+      {
+        "sid": "M",
+        "seq": 3,
+        "dropped_at": 8,
+        "categories": [
+          "C_GAS"
+        ]
+      }
+    ],
+    "buffer_outages": [],
+    "truth": [],
+    "event_classes": [
+      {
+        "cid": "gas_all",
+        "category": "C_GAS",
+        "sensors": [
+          "M",
+          "N"
+        ],
+        "mode": "ALL",
+        "required_span": 2
+      },
+      {
+        "cid": "gas_any",
+        "category": "C_GAS",
+        "sensors": [
+          "M",
+          "N"
+        ],
+        "mode": "ANY",
+        "required_span": 2
+      }
+    ]
+  },
+  "replay": {
+    "barrier_arrivals": {
+      "worker1": 3,
+      "worker2": 3
+    },
+    "barrier_log": [
+      "worker2 屏障到达(剩余放行编号=1):B1 前待命",
+      "worker1 屏障到达(剩余放行编号=0):B1 前待命",
+      "worker2 屏障到达(剩余放行编号=1):B1 过,准备补报",
+      "worker1 屏障到达(剩余放行编号=0):B2 前保持过滤",
+      "worker2 屏障到达(剩余放行编号=1):收尾",
+      "worker1 屏障到达(剩余放行编号=0):收尾"
+    ],
+    "phases": [
+      {
+        "phase": "阶段0_过滤与补报均未发生",
+        "cutoff": 7,
+        "barrier_arrivals": {
+          "worker1": 3,
+          "worker2": 3
+        },
+        "changes": [],
+        "slot_states_A": [
+          {
+            "seq": 1,
+            "time": 0,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=0(准时),过滤后可见类别 []",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 2,
+            "time": 4,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=4(准时),过滤后可见类别 ['C_FIRE']",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": null,
+            "time": "gap[9,12)",
+            "state": "STOPPED",
+            "state_cn": "停采(班表外,不可证)",
+            "explain": "两班之间无采样,任何策略都无法补齐",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          }
+        ],
+        "window_verdicts": [
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "EVENT_PRESENT",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 1,
+              "EVENT_PRESENT": 1
+            }
+          },
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 2
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          }
+        ],
+        "conclusions": [
+          "[C_FIRE/ALL] 全视域可证,可下未发现结论",
+          "[C_GAS/ANY] 全视域可证,可下未发现结论"
+        ]
+      },
+      {
+        "phase": "阶段1_过滤生效_补报未到",
+        "cutoff": 11,
+        "barrier_arrivals": {
+          "worker1": 3,
+          "worker2": 3
+        },
+        "changes": [
+          "工作者1:C_GAS 过滤策略自 t=8 生效,seq3 列入过滤丢弃"
+        ],
+        "slot_states_A": [
+          {
+            "seq": 1,
+            "time": 0,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=0(准时),过滤后可见类别 []",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 2,
+            "time": 4,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=4(准时),过滤后可见类别 ['C_FIRE']",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 3,
+            "time": 8,
+            "state": "FILTERED",
+            "state_cn": "过滤掉此类(不可证)",
+            "explain": "帧类别 ['C_GAS'] 全部被过滤,丢弃日志在 t=8",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          },
+          {
+            "seq": null,
+            "time": "gap[9,12)",
+            "state": "STOPPED",
+            "state_cn": "停采(班表外,不可证)",
+            "explain": "两班之间无采样,任何策略都无法补齐",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          }
+        ],
+        "window_verdicts": [
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "CANNOT_CONCLUDE",
+            "provable": false,
+            "states": {
+              "NO_EVENT": 1,
+              "EVENT_PRESENT": 1,
+              "FILTERED": 1
+            }
+          },
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 3
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          }
+        ],
+        "conclusions": [
+          "[C_FIRE/ALL] 首个不可证点 t=8:过滤掉此类(不可证);合取约束被阻断:A#seq3=FILTERED",
+          "[C_GAS/ANY] 全视域可证,可下未发现结论"
+        ]
+      },
+      {
+        "phase": "阶段2_补报与复核真值接入",
+        "cutoff": 21,
+        "barrier_arrivals": {
+          "worker1": 3,
+          "worker2": 3
+        },
+        "changes": [
+          "工作者2:补入 A#seq4 迟到报告(recv=15),并接入漏报复核真值"
+        ],
+        "slot_states_A": [
+          {
+            "seq": 1,
+            "time": 0,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=0(准时),过滤后可见类别 []",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 2,
+            "time": 4,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=4(准时),过滤后可见类别 ['C_FIRE']",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 3,
+            "time": 8,
+            "state": "FILTERED",
+            "state_cn": "过滤掉此类(不可证)",
+            "explain": "帧类别 ['C_GAS'] 全部被过滤,丢弃日志在 t=8",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          },
+          {
+            "seq": 4,
+            "time": 12,
+            "state": "LOSS_FILLED",
+            "state_cn": "丢包已补报(恢复可证)",
+            "explain": "独立首帧 recv=15(迟到补报),过滤后可见类别 []",
+            "late": true,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 5,
+            "time": 16,
+            "state": "DUP_ONLY",
+            "state_cn": "仅重复上报无独立首帧(不可证)",
+            "explain": "编号 5 仅收到 2 条重复帧,无独立首帧",
+            "late": false,
+            "duplicate_count": 2,
+            "missing": true
+          },
+          {
+            "seq": 6,
+            "time": 20,
+            "state": "LOSS_OPEN",
+            "state_cn": "丢包未补(不可证)",
+            "explain": "编号 6 无任何收包,丢包且复核时点未补",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          },
+          {
+            "seq": null,
+            "time": "gap[9,12)",
+            "state": "STOPPED",
+            "state_cn": "停采(班表外,不可证)",
+            "explain": "两班之间无采样,任何策略都无法补齐",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          }
+        ],
+        "window_verdicts": [
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "CANNOT_CONCLUDE",
+            "provable": false,
+            "states": {
+              "NO_EVENT": 1,
+              "EVENT_PRESENT": 1,
+              "FILTERED": 1
+            }
+          },
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "CANNOT_CONCLUDE",
+            "provable": false,
+            "states": {
+              "NO_EVENT": 1,
+              "DUP_ONLY": 1,
+              "LOSS_OPEN": 1
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 3
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 3
+            }
+          }
+        ],
+        "conclusions": [
+          "[C_FIRE/ALL] 首个不可证点 t=8:过滤掉此类(不可证);合取约束被阻断:A#seq3=FILTERED",
+          "[C_GAS/ANY] 全视域可证,可下未发现结论"
+        ]
+      }
+    ],
+    "corrections": [
+      {
+        "target": "A#seq3@t=8",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "过滤掉此类(不可证)",
+        "evidence": "帧类别 ['C_GAS'] 全部被过滤,丢弃日志在 t=8",
+        "correctable": false,
+        "cause": "FILTERED"
+      },
+      {
+        "target": "A#seq4@t=12",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "复核真值推翻未发现:C_GAS 实际发生但漏报(补报帧内容不含该类别)",
+        "evidence": "独立首帧 recv=15(迟到补报),过滤后可见类别 [];漏报复核来源 truth ledger 记录 observed=False",
+        "correctable": true,
+        "cause": "TRUTH_OVERRIDE"
+      },
+      {
+        "target": "A#seq5@t=16",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "仅重复上报无独立首帧(不可证)",
+        "evidence": "编号 5 仅收到 2 条重复帧,无独立首帧",
+        "correctable": false,
+        "cause": "DUP_ONLY"
+      },
+      {
+        "target": "A#seq6@t=20",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "丢包未补(不可证)",
+        "evidence": "编号 6 无任何收包,丢包且复核时点未补",
+        "correctable": false,
+        "cause": "LOSS_OPEN"
+      },
+      {
+        "target": "A 班表缺口 [9,12)",
+        "past_phase": "阶段0",
+        "past_conclusion": "停采(班表外,不可证)",
+        "past_basis": "两班之间无采样",
+        "now_conclusion": "停采(班表外,不可证)",
+        "evidence": "过滤生效与丢包补报均不产生新采样点",
+        "correctable": false,
+        "cause": "STOPPED"
+      }
+    ]
+  }
+}

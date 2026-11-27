@@ -1,0 +1,1070 @@
+{
+  "1_equivalence_small_grid": {
+    "tag": "small",
+    "rows_compared": 18,
+    "equivalent": true,
+    "diffs": []
+  },
+  "2_four_causes": {
+    "no_event": [
+      {
+        "seq": 1,
+        "time": 0,
+        "explain": "独立首帧 recv=0(准时),过滤后可见类别 []"
+      }
+    ],
+    "stopped": [
+      {
+        "seq": null,
+        "time": "gap[9,12)",
+        "explain": "班表半开区间 [0,9) 与 [12,21) 之间无采样时刻,停采空窗"
+      }
+    ],
+    "filtered": [
+      {
+        "seq": 3,
+        "time": 8,
+        "explain": "帧类别 ['C_GAS'] 全部被过滤,丢弃日志在 t=8"
+      }
+    ],
+    "dup_only": [
+      {
+        "seq": 5,
+        "time": 16,
+        "explain": "编号 5 仅收到 2 条重复帧,无独立首帧"
+      }
+    ],
+    "loss_open": [
+      {
+        "seq": 6,
+        "time": 20,
+        "explain": "编号 6 无任何收包,丢包且复核时点未补"
+      }
+    ],
+    "loss_filled": [
+      {
+        "seq": 4,
+        "time": 12,
+        "explain": "独立首帧 recv=15(迟到补报),过滤后可见类别 []"
+      }
+    ]
+  },
+  "3_min_windows_and_first_unprovable": [
+    {
+      "cid": "fire_all",
+      "category": "C_FIRE",
+      "mode": "ALL",
+      "required_span": 2,
+      "theoretical_min_window_slots": 2,
+      "earliest_min_window": {
+        "start": 0,
+        "end_exclusive": 8,
+        "slots": 2
+      },
+      "shortest_qualifying_run": {
+        "start": 0,
+        "end_exclusive": 8,
+        "slots": 2,
+        "theoretical_min_slots": 2
+      },
+      "first_unprovable": {
+        "time": 8,
+        "state": "FILTERED",
+        "explain": "合取约束被阻断:A#seq3=FILTERED",
+        "missing_seqs": [
+          [
+            "A",
+            3
+          ]
+        ]
+      },
+      "provable_runs": [
+        {
+          "start": 0,
+          "end_exclusive": 8,
+          "slots": 2
+        },
+        {
+          "start": 12,
+          "end_exclusive": 16,
+          "slots": 1
+        }
+      ]
+    },
+    {
+      "cid": "gas_any",
+      "category": "C_GAS",
+      "mode": "ANY",
+      "required_span": 2,
+      "theoretical_min_window_slots": 2,
+      "earliest_min_window": {
+        "start": 0,
+        "end_exclusive": 8,
+        "slots": 2
+      },
+      "shortest_qualifying_run": {
+        "start": 0,
+        "end_exclusive": 24,
+        "slots": 6,
+        "theoretical_min_slots": 2
+      },
+      "first_unprovable": null,
+      "provable_runs": [
+        {
+          "start": 0,
+          "end_exclusive": 24,
+          "slots": 6
+        }
+      ]
+    },
+    {
+      "cid": "intr_any",
+      "category": "C_INTRUSION",
+      "mode": "ANY",
+      "required_span": 1,
+      "theoretical_min_window_slots": 1,
+      "earliest_min_window": {
+        "start": 0,
+        "end_exclusive": 4,
+        "slots": 1
+      },
+      "shortest_qualifying_run": {
+        "start": 0,
+        "end_exclusive": 24,
+        "slots": 6,
+        "theoretical_min_slots": 1
+      },
+      "first_unprovable": null,
+      "provable_runs": [
+        {
+          "start": 0,
+          "end_exclusive": 24,
+          "slots": 6
+        }
+      ]
+    }
+  ],
+  "4_counterexamples": {
+    "fire_all": {
+      "cid": "fire_all",
+      "category": "C_FIRE",
+      "mode": "ALL",
+      "first_bad_time": 8,
+      "provable_prefix_slots": 2,
+      "counterexample_window": [
+        8,
+        9
+      ],
+      "state": "FILTERED",
+      "explain": "合取约束被阻断:A#seq3=FILTERED",
+      "missing_seqs": [
+        [
+          "A",
+          3
+        ]
+      ],
+      "member_states": [
+        [
+          "A",
+          3,
+          "FILTERED"
+        ],
+        [
+          "B",
+          3,
+          "NO_EVENT"
+        ]
+      ]
+    },
+    "gas_any": null,
+    "intr_any": null
+  },
+  "5_conjunction_vs_alternative": {
+    "gas_all": {
+      "cid": "gas_all",
+      "category": "C_GAS",
+      "mode": "ALL",
+      "first_bad_time": 8,
+      "provable_prefix_slots": 2,
+      "counterexample_window": [
+        8,
+        9
+      ],
+      "state": "FILTERED",
+      "explain": "合取约束被阻断:M#seq3=FILTERED",
+      "missing_seqs": [
+        [
+          "M",
+          3
+        ]
+      ],
+      "member_states": [
+        [
+          "M",
+          3,
+          "FILTERED"
+        ],
+        [
+          "N",
+          3,
+          "NO_EVENT"
+        ]
+      ]
+    },
+    "gas_any": null
+  },
+  "6_buffer_review_missed_report": {
+    "shared_buf_any": {
+      "category": "C_FIRE",
+      "channels": "X,Y",
+      "shared_buffer": true,
+      "mode": "ANY",
+      "first_unprovable": {
+        "time": 10,
+        "state": "LOSS_OPEN",
+        "missing_seqs": [
+          [
+            "X",
+            3
+          ],
+          [
+            "Y",
+            3
+          ]
+        ],
+        "explain": "择一约束无任何可证通道:X#seq3=LOSS_OPEN;Y#seq3=LOSS_OPEN"
+      },
+      "can_complement": false,
+      "rule": "共用缓冲 -> 中断同时打穿两个通道,择一也不能叠加覆盖"
+    },
+    "indep_buf_any": {
+      "category": "C_FIRE",
+      "channels": "P,Q",
+      "shared_buffer": false,
+      "mode": "ANY",
+      "first_unprovable": null,
+      "can_complement": true,
+      "rule": "独立缓冲 -> 未中断通道可补齐另一通道的空窗(择一即可证)"
+    }
+  },
+  "6b_missed_report_truth_ledger": [
+    {
+      "truth": {
+        "sid": "A",
+        "seq": 4,
+        "category": "C_GAS",
+        "observed": false
+      },
+      "frame_state": "LOSS_FILLED",
+      "frame_visible_categories": [],
+      "frame_contains_category": false,
+      "finding": "收包面不含该类别 -> 仅凭帧只能下可证'未发现',必须由独立复核台账(truth ledger)才能推翻,证实为实采漏报"
+    }
+  ],
+  "7_benchmark_100k": {
+    "packet_summary": {
+      "expected_slots": 99200,
+      "packets_total": 94258,
+      "primary_packets": 92263,
+      "duplicate_packets": 1995,
+      "filter_drops": 1481,
+      "missing_unfilled": 4942
+    },
+    "timing_seconds": {
+      "naive": 0.6285,
+      "graph": 0.455,
+      "speedup": 1.38
+    },
+    "engine_equivalence": {
+      "tag": "large100k",
+      "rows_compared": 29760,
+      "equivalent": true,
+      "diffs": []
+    },
+    "compression": {
+      "total_slots": 99200,
+      "total_segments": 27063,
+      "overall_ratio": 3.67,
+      "per_sensor": {
+        "S00": {
+          "segments": 2699,
+          "slots": 9920,
+          "compression_ratio": 3.675
+        },
+        "S01": {
+          "segments": 2835,
+          "slots": 9920,
+          "compression_ratio": 3.499
+        },
+        "S02": {
+          "segments": 2697,
+          "slots": 9920,
+          "compression_ratio": 3.678
+        },
+        "S03": {
+          "segments": 2762,
+          "slots": 9920,
+          "compression_ratio": 3.592
+        },
+        "S04": {
+          "segments": 2486,
+          "slots": 9920,
+          "compression_ratio": 3.99
+        },
+        "S05": {
+          "segments": 2804,
+          "slots": 9920,
+          "compression_ratio": 3.538
+        },
+        "S06": {
+          "segments": 2602,
+          "slots": 9920,
+          "compression_ratio": 3.812
+        },
+        "S07": {
+          "segments": 2735,
+          "slots": 9920,
+          "compression_ratio": 3.627
+        },
+        "S08": {
+          "segments": 2605,
+          "slots": 9920,
+          "compression_ratio": 3.808
+        },
+        "S09": {
+          "segments": 2838,
+          "slots": 9920,
+          "compression_ratio": 3.495
+        }
+      }
+    },
+    "strategy_touch": {
+      "period": {
+        "total_windows_touched": 3348,
+        "per_category": {
+          "lg_fire_all": {
+            "category": "C_FIRE",
+            "runs_before": 355,
+            "runs_after": 355,
+            "changed_window_count": 708,
+            "sample_changed": [
+              [
+                0,
+                10
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                12,
+                22
+              ],
+              [
+                18,
+                33
+              ],
+              [
+                24,
+                26
+              ]
+            ]
+          },
+          "lg_gas_any": {
+            "category": "C_GAS",
+            "runs_before": 48,
+            "runs_after": 31,
+            "changed_window_count": 79,
+            "sample_changed": [
+              [
+                0,
+                86
+              ],
+              [
+                0,
+                129
+              ],
+              [
+                88,
+                270
+              ],
+              [
+                132,
+                405
+              ],
+              [
+                272,
+                606
+              ]
+            ]
+          },
+          "lg_intr_all": {
+            "category": "C_INTRUSION",
+            "runs_before": 1539,
+            "runs_after": 1030,
+            "changed_window_count": 2561,
+            "sample_changed": [
+              [
+                2,
+                16
+              ],
+              [
+                3,
+                24
+              ],
+              [
+                18,
+                34
+              ],
+              [
+                27,
+                51
+              ],
+              [
+                36,
+                80
+              ]
+            ]
+          }
+        }
+      },
+      "phase": {
+        "total_windows_touched": 3884,
+        "per_category": {
+          "lg_fire_all": {
+            "category": "C_FIRE",
+            "runs_before": 355,
+            "runs_after": 355,
+            "changed_window_count": 710,
+            "sample_changed": [
+              [
+                0,
+                10
+              ],
+              [
+                1,
+                11
+              ],
+              [
+                12,
+                22
+              ],
+              [
+                13,
+                23
+              ],
+              [
+                24,
+                26
+              ]
+            ]
+          },
+          "lg_gas_any": {
+            "category": "C_GAS",
+            "runs_before": 48,
+            "runs_after": 48,
+            "changed_window_count": 96,
+            "sample_changed": [
+              [
+                0,
+                86
+              ],
+              [
+                1,
+                87
+              ],
+              [
+                88,
+                270
+              ],
+              [
+                89,
+                271
+              ],
+              [
+                272,
+                606
+              ]
+            ]
+          },
+          "lg_intr_all": {
+            "category": "C_INTRUSION",
+            "runs_before": 1539,
+            "runs_after": 1539,
+            "changed_window_count": 3078,
+            "sample_changed": [
+              [
+                2,
+                16
+              ],
+              [
+                3,
+                17
+              ],
+              [
+                18,
+                34
+              ],
+              [
+                19,
+                35
+              ],
+              [
+                36,
+                80
+              ]
+            ]
+          }
+        }
+      },
+      "shift_boundary": {
+        "total_windows_touched": 2672,
+        "per_category": {
+          "lg_fire_all": {
+            "category": "C_FIRE",
+            "runs_before": 355,
+            "runs_after": 355,
+            "changed_window_count": 222,
+            "sample_changed": [
+              [
+                3990,
+                4100
+              ],
+              [
+                3990,
+                4104
+              ],
+              [
+                4104,
+                4114
+              ],
+              [
+                4108,
+                4118
+              ],
+              [
+                4116,
+                4138
+              ]
+            ]
+          },
+          "lg_gas_any": {
+            "category": "C_GAS",
+            "runs_before": 48,
+            "runs_after": 48,
+            "changed_window_count": 78,
+            "sample_changed": [
+              [
+                3984,
+                4152
+              ],
+              [
+                3984,
+                4156
+              ],
+              [
+                4154,
+                4498
+              ],
+              [
+                4158,
+                4502
+              ],
+              [
+                4500,
+                4532
+              ]
+            ]
+          },
+          "lg_intr_all": {
+            "category": "C_INTRUSION",
+            "runs_before": 1539,
+            "runs_after": 1539,
+            "changed_window_count": 2372,
+            "sample_changed": [
+              [
+                4000,
+                4080
+              ],
+              [
+                4080,
+                4084
+              ],
+              [
+                4082,
+                4088
+              ],
+              [
+                4086,
+                4092
+              ],
+              [
+                4090,
+                4098
+              ]
+            ]
+          }
+        }
+      },
+      "filter_timing": {
+        "total_windows_touched": 14,
+        "per_category": {
+          "lg_fire_all": {
+            "category": "C_FIRE",
+            "runs_before": 355,
+            "runs_after": 367,
+            "changed_window_count": 14,
+            "sample_changed": [
+              [
+                5996,
+                6000
+              ],
+              [
+                5996,
+                6002
+              ],
+              [
+                6004,
+                6010
+              ],
+              [
+                6012,
+                6018
+              ],
+              [
+                6020,
+                6032
+              ]
+            ]
+          },
+          "lg_gas_any": {
+            "category": "C_GAS",
+            "runs_before": 48,
+            "runs_after": 48,
+            "changed_window_count": 0,
+            "sample_changed": []
+          },
+          "lg_intr_all": {
+            "category": "C_INTRUSION",
+            "runs_before": 1539,
+            "runs_after": 1539,
+            "changed_window_count": 0,
+            "sample_changed": []
+          }
+        }
+      }
+    }
+  },
+  "8_barrier_replay": {
+    "barrier_arrivals": {
+      "worker1": 3,
+      "worker2": 3
+    },
+    "barrier_log": [
+      "worker2 屏障到达(剩余放行编号=1):B1 前待命",
+      "worker1 屏障到达(剩余放行编号=0):B1 前待命",
+      "worker2 屏障到达(剩余放行编号=1):B1 过,准备补报",
+      "worker1 屏障到达(剩余放行编号=0):B2 前保持过滤",
+      "worker2 屏障到达(剩余放行编号=1):收尾",
+      "worker1 屏障到达(剩余放行编号=0):收尾"
+    ],
+    "phases": [
+      {
+        "phase": "阶段0_过滤与补报均未发生",
+        "cutoff": 7,
+        "barrier_arrivals": {
+          "worker1": 3,
+          "worker2": 3
+        },
+        "changes": [],
+        "slot_states_A": [
+          {
+            "seq": 1,
+            "time": 0,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=0(准时),过滤后可见类别 []",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 2,
+            "time": 4,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=4(准时),过滤后可见类别 ['C_FIRE']",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": null,
+            "time": "gap[9,12)",
+            "state": "STOPPED",
+            "state_cn": "停采(班表外,不可证)",
+            "explain": "两班之间无采样,任何策略都无法补齐",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          }
+        ],
+        "window_verdicts": [
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "EVENT_PRESENT",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 1,
+              "EVENT_PRESENT": 1
+            }
+          },
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 2
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          }
+        ],
+        "conclusions": [
+          "[C_FIRE/ALL] 全视域可证,可下未发现结论",
+          "[C_GAS/ANY] 全视域可证,可下未发现结论"
+        ]
+      },
+      {
+        "phase": "阶段1_过滤生效_补报未到",
+        "cutoff": 11,
+        "barrier_arrivals": {
+          "worker1": 3,
+          "worker2": 3
+        },
+        "changes": [
+          "工作者1:C_GAS 过滤策略自 t=8 生效,seq3 列入过滤丢弃"
+        ],
+        "slot_states_A": [
+          {
+            "seq": 1,
+            "time": 0,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=0(准时),过滤后可见类别 []",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 2,
+            "time": 4,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=4(准时),过滤后可见类别 ['C_FIRE']",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 3,
+            "time": 8,
+            "state": "FILTERED",
+            "state_cn": "过滤掉此类(不可证)",
+            "explain": "帧类别 ['C_GAS'] 全部被过滤,丢弃日志在 t=8",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          },
+          {
+            "seq": null,
+            "time": "gap[9,12)",
+            "state": "STOPPED",
+            "state_cn": "停采(班表外,不可证)",
+            "explain": "两班之间无采样,任何策略都无法补齐",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          }
+        ],
+        "window_verdicts": [
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "CANNOT_CONCLUDE",
+            "provable": false,
+            "states": {
+              "NO_EVENT": 1,
+              "EVENT_PRESENT": 1,
+              "FILTERED": 1
+            }
+          },
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 3
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "EMPTY",
+            "provable": false,
+            "states": {}
+          }
+        ],
+        "conclusions": [
+          "[C_FIRE/ALL] 首个不可证点 t=8:过滤掉此类(不可证);合取约束被阻断:A#seq3=FILTERED",
+          "[C_GAS/ANY] 全视域可证,可下未发现结论"
+        ]
+      },
+      {
+        "phase": "阶段2_补报与复核真值接入",
+        "cutoff": 21,
+        "barrier_arrivals": {
+          "worker1": 3,
+          "worker2": 3
+        },
+        "changes": [
+          "工作者2:补入 A#seq4 迟到报告(recv=15),并接入漏报复核真值"
+        ],
+        "slot_states_A": [
+          {
+            "seq": 1,
+            "time": 0,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=0(准时),过滤后可见类别 []",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 2,
+            "time": 4,
+            "state": "PRIMARY",
+            "state_cn": "准时独立首帧(观测完整)",
+            "explain": "独立首帧 recv=4(准时),过滤后可见类别 ['C_FIRE']",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 3,
+            "time": 8,
+            "state": "FILTERED",
+            "state_cn": "过滤掉此类(不可证)",
+            "explain": "帧类别 ['C_GAS'] 全部被过滤,丢弃日志在 t=8",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          },
+          {
+            "seq": 4,
+            "time": 12,
+            "state": "LOSS_FILLED",
+            "state_cn": "丢包已补报(恢复可证)",
+            "explain": "独立首帧 recv=15(迟到补报),过滤后可见类别 []",
+            "late": true,
+            "duplicate_count": 0,
+            "missing": false
+          },
+          {
+            "seq": 5,
+            "time": 16,
+            "state": "DUP_ONLY",
+            "state_cn": "仅重复上报无独立首帧(不可证)",
+            "explain": "编号 5 仅收到 2 条重复帧,无独立首帧",
+            "late": false,
+            "duplicate_count": 2,
+            "missing": true
+          },
+          {
+            "seq": 6,
+            "time": 20,
+            "state": "LOSS_OPEN",
+            "state_cn": "丢包未补(不可证)",
+            "explain": "编号 6 无任何收包,丢包且复核时点未补",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          },
+          {
+            "seq": null,
+            "time": "gap[9,12)",
+            "state": "STOPPED",
+            "state_cn": "停采(班表外,不可证)",
+            "explain": "两班之间无采样,任何策略都无法补齐",
+            "late": false,
+            "duplicate_count": 0,
+            "missing": true
+          }
+        ],
+        "window_verdicts": [
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "CANNOT_CONCLUDE",
+            "provable": false,
+            "states": {
+              "NO_EVENT": 1,
+              "EVENT_PRESENT": 1,
+              "FILTERED": 1
+            }
+          },
+          {
+            "cid": "rp_fire_all",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "CANNOT_CONCLUDE",
+            "provable": false,
+            "states": {
+              "NO_EVENT": 1,
+              "DUP_ONLY": 1,
+              "LOSS_OPEN": 1
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              0,
+              9
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 3
+            }
+          },
+          {
+            "cid": "rp_gas_any",
+            "window": [
+              12,
+              21
+            ],
+            "verdict": "NO_EVENT_PROVABLE",
+            "provable": true,
+            "states": {
+              "NO_EVENT": 3
+            }
+          }
+        ],
+        "conclusions": [
+          "[C_FIRE/ALL] 首个不可证点 t=8:过滤掉此类(不可证);合取约束被阻断:A#seq3=FILTERED",
+          "[C_GAS/ANY] 全视域可证,可下未发现结论"
+        ]
+      }
+    ],
+    "corrections": [
+      {
+        "target": "A#seq3@t=8",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "过滤掉此类(不可证)",
+        "evidence": "帧类别 ['C_GAS'] 全部被过滤,丢弃日志在 t=8",
+        "correctable": false,
+        "cause": "FILTERED"
+      },
+      {
+        "target": "A#seq4@t=12",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "复核真值推翻未发现:C_GAS 实际发生但漏报(补报帧内容不含该类别)",
+        "evidence": "独立首帧 recv=15(迟到补报),过滤后可见类别 [];漏报复核来源 truth ledger 记录 observed=False",
+        "correctable": true,
+        "cause": "TRUTH_OVERRIDE"
+      },
+      {
+        "target": "A#seq5@t=16",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "仅重复上报无独立首帧(不可证)",
+        "evidence": "编号 5 仅收到 2 条重复帧,无独立首帧",
+        "correctable": false,
+        "cause": "DUP_ONLY"
+      },
+      {
+        "target": "A#seq6@t=20",
+        "past_phase": "阶段0",
+        "past_conclusion": "阶段0 尚未到采样时刻(未来槽位)",
+        "past_basis": "无",
+        "now_conclusion": "丢包未补(不可证)",
+        "evidence": "编号 6 无任何收包,丢包且复核时点未补",
+        "correctable": false,
+        "cause": "LOSS_OPEN"
+      },
+      {
+        "target": "A 班表缺口 [9,12)",
+        "past_phase": "阶段0",
+        "past_conclusion": "停采(班表外,不可证)",
+        "past_basis": "两班之间无采样",
+        "now_conclusion": "停采(班表外,不可证)",
+        "evidence": "过滤生效与丢包补报均不产生新采样点",
+        "correctable": false,
+        "cause": "STOPPED"
+      }
+    ]
+  },
+  "9_export_path": "D:\\AI-zhongqiang\\feedback\\选题\\20261128恢复\\17471\\作答工作区_cc-17471-20261128-carry-r1\\audit_export.json",
+  "10_independent_verify": {
+    "returncode": 0,
+    "stdout": "[independent_verify] 检查项=142 失败=0\n结论:全部裁决、缺失编号与修正结论均已独立逐条还原通过。",
+    "stderr": ""
+  }
+}
